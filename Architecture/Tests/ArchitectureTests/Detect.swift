@@ -49,13 +49,16 @@ enum Detect {
         scope.references(to: "AnyView").filter { !$0.declarationNames.contains("EnvironmentValueItem.apply") }
     }
 
-    /// Enum cases with an `Any` or `Any?` parameter and no `// TypeName` comment after them on the same line. A type
-    /// name is UpperCamelCase, so `// TODO` is not one.
+    /// The payload types that erase a newer SwiftUI type (CODING_STANDARDS.md, "Newer types as `any Sendable`").
+    static let erasedPayloadTypes: Set<String> = ["any Sendable", "(any Sendable)?", "Any", "Any?"]
+
+    /// Enum cases with an erased (`any Sendable`, `Any`, or optional) parameter and no `// TypeName` comment after them
+    /// on the same line. A type name is UpperCamelCase, so `// TODO` is not one.
     static func erasedPayloadsWithoutTypeComment(in scope: Scope) -> [Match<EnumCaseDeclSyntax>] {
         scope.containing("case").nodes(of: EnumCaseDeclSyntax.self) { match in
             let erased = match.node.elements.contains { element in
                 element.parameterClause?.parameters.contains {
-                    ["Any", "Any?"].contains($0.type.trimmedDescription)
+                    erasedPayloadTypes.contains($0.type.trimmedDescription)
                 } ?? false
             }
             guard erased else { return false }

@@ -1,5 +1,5 @@
 #if targetEnvironment(simulator)
-import Foundation
+public import Foundation
 
 /// A wrapper for `EnvironmentValueItem` that adds conformance to `Hashable` and `Identifiable` protocols.
 ///
@@ -9,7 +9,7 @@ import Foundation
 /// The `@dynamicMemberLookup` attribute allows you to access properties and methods of the
 /// wrapped `EnvironmentValueItem` instance directly through the `HashableEnvironmentValueItem`.
 @available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
-@dynamicMemberLookup public struct HashableEnvironmentValueItem {
+@dynamicMemberLookup public struct HashableEnvironmentValueItem: Sendable {
   public let id: UUID
   let item: EnvironmentValueItem
   

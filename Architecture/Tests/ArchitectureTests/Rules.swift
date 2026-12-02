@@ -103,17 +103,19 @@ extension Rule {
 
     static let erasedPayloadsNameTheirType = Rule(
         id: "erased-payloads-name-their-type",
-        title: "An `EnvironmentValueItem` case whose payload is `Any` or `Any?` names the real type in a trailing comment.",
+        title:
+            "An `EnvironmentValueItem` case whose payload is `any Sendable` (or `Any`) names the real type in a trailing comment.",
         category: .environmentValues,
         rationale: """
             Types newer than the floor, such as `DynamicTypeSize` (iOS 15), cannot appear in a case of an enum \
-            available on iOS 14, so their payload is `Any` and `apply(to:)` casts it back under `if #available` \
-            (CODING_STANDARDS.md, "Newer types as Any"). The comment is the only place that says what the cast \
-            expects; a caller who passes anything else gets the content back unchanged, silently.
+            available on iOS 14, so their payload is `any Sendable` and `apply(to:)` casts it back under \
+            `if #available` (CODING_STANDARDS.md, "Newer types as `any Sendable`"). The comment is the only place \
+            that says what the cast expects; a caller who passes anything else gets the content back unchanged, \
+            silently.
             """,
         howToFix: "End the case with `// TypeName`, the SwiftUI type that `apply(to:)` casts the payload to.",
-        badExample: "case dynamicTypeSize(Any)",
-        goodExample: "case dynamicTypeSize(Any) // DynamicTypeSize"
+        badExample: "case dynamicTypeSize(any Sendable)",
+        goodExample: "case dynamicTypeSize(any Sendable) // DynamicTypeSize"
     )
 
     static let descriptionsNameTheirCase = Rule(

@@ -40,8 +40,8 @@ targets: [
 
 Or in Xcode: File › Add Package Dependencies…, then paste the repository URL.
 
-Requirements: Swift 5.7.1 or later. iOS 14, macOS 11, tvOS 14, watchOS 7 (visionOS builds too), in a simulator or the
-preview canvas.
+Requirements: Swift 6.2 or later (Xcode 26+). iOS 14, macOS 11, tvOS 14, watchOS 7 (visionOS builds too), in a
+simulator or the preview canvas.
 
 ## Usage
 
@@ -72,10 +72,23 @@ alignment and spacing of the stack that holds each render and its caption:
 ProfileCard().environmentVariations([.horizontalSizeClass(.compact), .horizontalSizeClass(.regular)], .leading, 16)
 ```
 
-Values whose type is newer than iOS 14 (`DynamicTypeSize`, `Material`, `SymbolVariants`, `MenuOrder`…) take `Any`, so
-write the type's name: `.dynamicTypeSize(DynamicTypeSize.xxxLarge)`, not `.dynamicTypeSize(.xxxLarge)`. On a system
+Values whose type is newer than iOS 14 (`DynamicTypeSize`, `Material`, `SymbolVariants`, `MenuOrder`…) take
+`any Sendable`, so write the type's name: `.dynamicTypeSize(DynamicTypeSize.xxxLarge)`, not `.dynamicTypeSize(.xxxLarge)`. On a system
 older than the type, the value is skipped and the view renders unchanged. If your target still supports iOS 14, a preview
 that names `DynamicTypeSize` needs `@available(iOS 15.0, *)` on its `PreviewProvider`.
+
+A list is `Sendable`, so a set you use in several previews can be declared once, even in the Swift 6 language mode:
+
+```swift
+extension EnvironmentValueItemList {
+  static let schemes: EnvironmentValueItemList = [.colorScheme(.light), .colorScheme(.dark)]
+}
+
+ProfileCard().environmentVariations(.schemes)
+```
+
+`environmentVariations` is `@MainActor`, like the rest of SwiftUI: call it from a view body, a `#Preview` or a
+`@MainActor` test.
 
 ### Simulator only
 

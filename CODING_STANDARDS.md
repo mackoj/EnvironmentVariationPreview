@@ -21,11 +21,18 @@ an extension, carries `@available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, 
 floor is reached with `if #available` inside `EnvironmentValueItem.apply(to:)`, which falls back to the unchanged
 content.
 
-## Newer types as `Any`
+## Newer types as `any Sendable`
 
 An environment value whose type is newer than the floor (`DynamicTypeSize`, `Material`, `MenuOrder`…) cannot appear in
-a case of an enum available on iOS 14. Its case takes `Any` (or `Any?`) and names the real type in a trailing comment:
-`case dynamicTypeSize(Any) // DynamicTypeSize`. `apply(to:)` casts it back under `if #available`.
+a case of an enum available on iOS 14. Its case takes `any Sendable` (or `(any Sendable)?`) and names the real type in a
+trailing comment: `case dynamicTypeSize(any Sendable) // DynamicTypeSize`. `apply(to:)` casts it back under
+`if #available`. Not `Any`: the payload keeps `EnvironmentValueItem` `Sendable`.
+
+## Concurrency
+
+The package builds in the Swift 6 language mode. `EnvironmentValueItem`, `HashableEnvironmentValueItem` and
+`EnvironmentValueItemList` are `Sendable`, so a client can share a list as a `static let`; a new case's payload must be
+`Sendable` too. Code that builds views (`environmentVariations`, `apply(to:)`) is `@MainActor`, like SwiftUI's `View`.
 
 ## Type erasure in one place
 
@@ -40,5 +47,7 @@ is the only `AnyView` in the library; everything else returns `some View`.
 ## Style
 
 Two-space indentation, as in the existing files. Public API has a DocC comment (Swift Package Index builds the
-documentation, see `.spi.yml`). The package keeps `swift-tools-version: 5.7.1`: `Architecture/` and `Benchmarks/` are
-separate packages so they can use newer tools without raising it. Tests use XCTest, which every supported toolchain has.
+documentation, see `.spi.yml`). The package uses `swift-tools-version: 6.2`, the first with `strictMemorySafety()` and
+`treatAllWarnings(as:)`; every target applies `strictSettings` from `Package.swift`, warnings included as errors.
+`Architecture/` is a separate package so it can use newer tools without raising that floor. Tests use XCTest, which every
+supported toolchain has.

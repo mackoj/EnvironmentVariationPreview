@@ -3,8 +3,15 @@ import Foundation
 
 /// A public structure representing a list of environment values that can be used to customize SwiftUI views.
 ///
+/// The list is `Sendable`, so a set of variations can be declared once and shared by several previews:
+///
+/// ```swift
+/// extension EnvironmentValueItemList {
+///   static let schemes: EnvironmentValueItemList = [.colorScheme(.light), .colorScheme(.dark)]
+/// }
+/// ```
 @available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
-public struct EnvironmentValueItemList {
+public struct EnvironmentValueItemList: Sendable {
   /// An array of `HashableEnvironmentValueItem` items that make up the list.
   let items: [HashableEnvironmentValueItem]
 }
