@@ -1,6 +1,6 @@
 #if targetEnvironment(simulator)
-import Foundation
-import SwiftUI
+public import Foundation
+public import SwiftUI
 
 /// A SwiftUI `View` extension that provides an `environmentVariations` function. This function accepts a list of environment values and returns a modified view that displays previews of the original view with each of the specified environment values.
 ///
@@ -19,7 +19,10 @@ extension View {
   ///     want the stack to choose a default distance for each pair of
   ///     subviews.
   /// - Returns: A modified view that displays previews of the original view with each of the specified environment values.
+  /// - Note: Main-actor isolated, like every SwiftUI view builder: call it from a `View` body, a `#Preview` or a
+  ///   `@MainActor` test.
   @available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
+  @MainActor
   public func environmentVariations(
     _ variarions: EnvironmentValueItemList = [.colorScheme(.light), .colorScheme(.dark)],
     _ alignment: HorizontalAlignment = .center,

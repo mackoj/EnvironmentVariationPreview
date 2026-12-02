@@ -1,7 +1,7 @@
 #if targetEnvironment(simulator)
-import Foundation
-import SwiftUI
-import CoreData
+public import Foundation
+public import SwiftUI
+public import CoreData
 
 /// An enum representing all possible environment values that can be applied to modify the rendering of a SwiftUI preview.
 ///
@@ -32,28 +32,31 @@ import CoreData
 ///   - searchSuggestionsPlacement
 ///   - undoManager
 ///   - verticalScrollIndicatorVisibility
+///
+/// The enum is `Sendable`, so a list of variations can be a `static let` shared by several previews. A value whose type
+/// is newer than iOS 14 takes `any Sendable` and names its real type in a comment, such as `DynamicTypeSize`.
 @available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
-public enum EnvironmentValueItem {
+public enum EnvironmentValueItem: Sendable {
   case accessibilityEnabled(Bool)
   case allowsTightening(Bool)
   case autocorrectionDisabled(Bool)
-  case backgroundMaterial(Any?) // Material
-  case backgroundStyle(Any?) // AnyShapeStyle
+  case backgroundMaterial((any Sendable)?) // Material
+  case backgroundStyle((any Sendable)?) // AnyShapeStyle
   case calendar(Calendar)
   case colorScheme(ColorScheme)
-  case controlSize(Any) // ControlSize
-  case contentTransition(Any) // ContentTransition
+  case controlSize(any Sendable) // ControlSize
+  case contentTransition(any Sendable) // ContentTransition
   case contentTransitionAddsDrawingGroup(Bool)
   case displayScale(CGFloat)
-  case dynamicTypeSize(Any) // DynamicTypeSize
+  case dynamicTypeSize(any Sendable) // DynamicTypeSize
   case defaultMinListRowHeight(CGFloat)
   case defaultMinListHeaderHeight(CGFloat)
   case disableAutocorrection(Bool)
-  case editMode(Binding<Any>?)
+  case editMode(Binding<any Sendable>?)
   case font(Font?)
-  case headerProminence(Any) // Prominence
+  case headerProminence(any Sendable) // Prominence
   case horizontalSizeClass(UserInterfaceSizeClass?)
-  case horizontalScrollBounceBehavior(Any) // ScrollBounceBehavior
+  case horizontalScrollBounceBehavior(any Sendable) // ScrollBounceBehavior
   case isEnabled(Bool)
   case imageScale(Image.Scale)
   case isScrollEnabled(Bool)
@@ -63,22 +66,22 @@ public enum EnvironmentValueItem {
   case lineSpacing(CGFloat)
   case layoutDirection(LayoutDirection)
   case legibilityWeight(LegibilityWeight?)
-  case menuOrder(Any) // MenuOrder
+  case menuOrder(any Sendable) // MenuOrder
   case minimumScaleFactor(CGFloat)
   case managedObjectContext(NSManagedObjectContext)
   case multilineTextAlignment(TextAlignment)
-  case menuIndicatorVisibility(Any) // Visibility
+  case menuIndicatorVisibility(any Sendable) // Visibility
   case openURL(OpenURLAction)
   case redactionReasons(RedactionReasons)
   case scenePhase(ScenePhase)
-  case symbolVariants(Any) // SymbolVariants
-  case symbolRenderingMode(Any?) // SymbolRenderingMode
-  case scrollDismissesKeyboardMode(Any) // ScrollDismissesKeyboardMode
+  case symbolVariants(any Sendable) // SymbolVariants
+  case symbolRenderingMode((any Sendable)?) // SymbolRenderingMode
+  case scrollDismissesKeyboardMode(any Sendable) // ScrollDismissesKeyboardMode
   case textCase(Text.Case?)
   case timeZone(TimeZone)
   case truncationMode(Text.TruncationMode)
   case verticalSizeClass(UserInterfaceSizeClass?)
-  case verticalScrollBounceBehavior(Any) // ScrollBounceBehavior
+  case verticalScrollBounceBehavior(any Sendable) // ScrollBounceBehavior
   
   /// Applies the `EnvironmentValueItem` to the given `View`'s environment.
   /// The usage of `AnyView` is not ideal but is intended to be used for previews only.
@@ -86,12 +89,15 @@ public enum EnvironmentValueItem {
   ///
   /// - Parameter content: A `View` to which the environment value should be applied.
   /// - Returns: A view with the environment value applied.
+  /// - Note: Main-actor isolated, like the `ViewModifier.body` that calls it: some key paths, such as `\.openURL`,
+  ///   are main-actor isolated (SE-0316) and Swift 6 checks key paths to them.
+  @MainActor
   func apply<V: View>(to content: V) -> some View {
     switch self {
       case .accessibilityEnabled(let value): return AnyView(content.environment(\.accessibilityEnabled, value))
       case .allowsTightening(let value): return AnyView(content.environment(\.allowsTightening, value))
       case .autocorrectionDisabled(let value): 
-        if #available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 8.0, *) {
+        if #available(watchOS 8.0, *) {  // the other platforms are already at the floor
           return AnyView(content.environment(\.autocorrectionDisabled, value))
         }
         return AnyView(content)
@@ -107,7 +113,7 @@ public enum EnvironmentValueItem {
         return AnyView(content)
       case .calendar(let value): return AnyView(content.environment(\.calendar, value))
       case .colorScheme(let value): return AnyView(content.environment(\.colorScheme, value))
-      case .controlSize(let value):
+      case .controlSize:
 //        if #available(iOS 15.0, macOS 10.15, watchOS 9.0, *), let convertedValue = value as? ControlSize {
 //          return AnyView(content.environment(\.controlSize, convertedValue))
 //        }
@@ -131,11 +137,11 @@ public enum EnvironmentValueItem {
       case .defaultMinListRowHeight(let value): return AnyView(content.environment(\.defaultMinListRowHeight, value))
       case .defaultMinListHeaderHeight(let value): return AnyView(content.environment(\.defaultMinListHeaderHeight, value))
       case .disableAutocorrection(let value): 
-        if #available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 8.0, visionOS 1.0, *) {
+        if #available(watchOS 8.0, *) {  // the other platforms are already at the floor
           return AnyView(content.environment(\.disableAutocorrection, value))
         }
         return AnyView(content)
-      case .editMode(let value):
+      case .editMode:
 //        if #available(iOS 13.0, tvOS 13.0, *), let editMode = value as? Binding<EditMode>? {
 //          return AnyView(content.environment(\.editMode, editMode))
 //        }
@@ -147,12 +153,12 @@ public enum EnvironmentValueItem {
         }
         return AnyView(content)
       case .horizontalSizeClass(let value): return AnyView(content.environment(\.horizontalSizeClass, value))
-      case .horizontalScrollBounceBehavior(let value):
+      case .horizontalScrollBounceBehavior:
 //        if #available(iOS 16.4, macOS 13.3, tvOS 16.4, watchOS 9.4, *), let convertedValue = value as? ScrollBounceBehavior {
 //          return AnyView(content.environment(\.horizontalScrollBounceBehavior, convertedValue))
 //        }
         return AnyView(content)
-      case .verticalScrollBounceBehavior(let value):
+      case .verticalScrollBounceBehavior:
 //        if #available(iOS 16.4, macOS 13.3, tvOS 16.4, watchOS 9.4, *), let convertedValue = value as? ScrollBounceBehavior {
 //          return AnyView(content.environment(\.verticalScrollBounceBehavior, convertedValue))
 //        }
@@ -182,7 +188,7 @@ public enum EnvironmentValueItem {
       case .minimumScaleFactor(let value): return AnyView(content.environment(\.minimumScaleFactor, value))
       case .managedObjectContext(let value): return AnyView(content.environment(\.managedObjectContext, value))
       case .multilineTextAlignment(let value): return AnyView(content.environment(\.multilineTextAlignment, value))
-      case .menuIndicatorVisibility(let value):
+      case .menuIndicatorVisibility:
 //        if #available(iOS 15.0, macOS 12.0, tvOS 15.0, *), let convertedValue = value as? Visibility {
 //          return AnyView(content.environment(\.menuIndicatorVisibility, convertedValue))
 //        }

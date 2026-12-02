@@ -111,22 +111,22 @@ Good:
 func body(content: Content) -> some View { content.padding() }
 ```
 
-### An `EnvironmentValueItem` case whose payload is `Any` or `Any?` names the real type in a trailing comment.
+### An `EnvironmentValueItem` case whose payload is `any Sendable` (or `Any`) names the real type in a trailing comment.
 
-`erased-payloads-name-their-type`: Types newer than the floor, such as `DynamicTypeSize` (iOS 15), cannot appear in a case of an enum available on iOS 14, so their payload is `Any` and `apply(to:)` casts it back under `if #available` (CODING_STANDARDS.md, "Newer types as Any"). The comment is the only place that says what the cast expects; a caller who passes anything else gets the content back unchanged, silently.
+`erased-payloads-name-their-type`: Types newer than the floor, such as `DynamicTypeSize` (iOS 15), cannot appear in a case of an enum available on iOS 14, so their payload is `any Sendable` and `apply(to:)` casts it back under `if #available` (CODING_STANDARDS.md, "Newer types as `any Sendable`"). The comment is the only place that says what the cast expects; a caller who passes anything else gets the content back unchanged, silently.
 
 **How to fix:** End the case with `// TypeName`, the SwiftUI type that `apply(to:)` casts the payload to.
 
 Bad:
 
 ```swift
-case dynamicTypeSize(Any)
+case dynamicTypeSize(any Sendable)
 ```
 
 Good:
 
 ```swift
-case dynamicTypeSize(Any) // DynamicTypeSize
+case dynamicTypeSize(any Sendable) // DynamicTypeSize
 ```
 
 ### In a `description` switch, the string for `.name(let value)` starts with `"name: "`.

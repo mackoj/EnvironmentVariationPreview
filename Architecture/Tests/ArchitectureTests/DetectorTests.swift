@@ -86,9 +86,13 @@ import Testing
                   case menuOrder(Any) // TODO
                   case editMode(Binding<Any>?)
                   case colorScheme(ColorScheme)
+                  case headerProminence(any Sendable) // Prominence
+                  case backgroundStyle((any Sendable)?) // AnyShapeStyle
+                  case menuIndicatorVisibility(any Sendable)
+                  case backgroundMaterial((any Sendable)?)
                 }
                 """))
-        #expect(found.map(\.location.line) == [4, 5])
+        #expect(found.map(\.location.line) == [4, 5, 10, 11])
     }
 
     @Test func descriptionsNamingAnotherCaseAreFound() {

@@ -16,7 +16,17 @@ private struct ProfileCard: View {
   }
 }
 
+@available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
+extension EnvironmentValueItemList {
+  static let schemes: EnvironmentValueItemList = [.colorScheme(.light), .colorScheme(.dark)]
+}
+
+@MainActor
 final class ReadmeTests: XCTestCase {
+  func testSharedList() {
+    _ = ProfileCard().environmentVariations(.schemes)
+  }
+
   @available(iOS 15.0, tvOS 15.0, watchOS 8.0, *) // DynamicTypeSize
   func testUsage() {
     let view = ProfileCard()

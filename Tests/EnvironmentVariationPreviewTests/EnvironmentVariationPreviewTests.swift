@@ -5,6 +5,13 @@ import SwiftUI
 import XCTest
 @testable import EnvironmentVariationPreview
 
+/// A shared list as a `static let`: Swift 6 accepts it only because `EnvironmentValueItemList` is `Sendable`.
+@available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)
+extension EnvironmentValueItemList {
+  fileprivate static let lightAndDark: EnvironmentValueItemList = [.colorScheme(.light), .colorScheme(.dark)]
+}
+
+@MainActor
 final class EnvironmentVariationPreviewTests: XCTestCase {
   func testArrayLiteralKeepsOrder() {
     let list: EnvironmentValueItemList = [.colorScheme(.light), .colorScheme(.dark), .layoutDirection(.rightToLeft)]
@@ -35,6 +42,21 @@ final class EnvironmentVariationPreviewTests: XCTestCase {
     XCTAssertEqual(EnvironmentValueItem.legibilityWeight(.bold).description, "legibilityWeight: bold")
     XCTAssertEqual(EnvironmentValueItem.legibilityWeight(nil).description, "legibilityWeight: nil")
     XCTAssertEqual(EnvironmentValueItem.isEnabled(true).description, "isEnabled: true")
+  }
+
+  func testListIsSendableAndCanBeShared() async {
+    let captions = await Task.detached { EnvironmentValueItemList.lightAndDark.map(\.description) }.value
+    XCTAssertEqual(captions, ["colorScheme: light", "colorScheme: dark"])
+    _ = Text("Hello").environmentVariations(.lightAndDark)
+  }
+
+  @available(iOS 15.0, tvOS 15.0, watchOS 8.0, *) // DynamicTypeSize
+  func testSendablePayloadKeepsItsValue() {
+    guard case .dynamicTypeSize(let value) = EnvironmentValueItem.dynamicTypeSize(DynamicTypeSize.xSmall) else {
+      return XCTFail("wrong case")
+    }
+    XCTAssertEqual(value as? DynamicTypeSize, .xSmall)
+    XCTAssertEqual(EnvironmentValueItem.backgroundMaterial(nil).description, "backgroundMaterial: nil")
   }
 
   func testDefaultVariationsBuildAView() {

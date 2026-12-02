@@ -331,7 +331,7 @@ targets: [
         <h3>In Xcode</h3>
         <p>File › Add Package Dependencies…, paste <code>https://github.com/mackoj/EnvironmentVariationPreview.git</code>, and add the <code>EnvironmentVariationPreview</code> library to the target that holds your views.</p>
         <h3 style="margin-top:20px">Requirements</h3>
-        <p>Swift 5.7.1 or later (Xcode 14.1+). iOS 14, macOS 11, tvOS 14, watchOS 7 or visionOS, running in a simulator or the preview canvas.</p>
+        <p>Swift 6.2 or later (Xcode 26+). iOS 14, macOS 11, tvOS 14, watchOS 7 or visionOS, running in a simulator or the preview canvas.</p>
       </div>
     </div>
     <p class="note"><strong>Simulator only, on purpose.</strong> Outside the simulator the module is empty, so a call to <code>.environmentVariations</code> belongs in a preview or a test, which only build for the simulator. Wrap any other use in <code>#if targetEnvironment(simulator)</code>.</p>
